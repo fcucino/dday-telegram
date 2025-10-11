@@ -1,0 +1,10 @@
+services:
+  dday-telegram:
+    build: .
+    container_name: dday-telegram
+    command: pipenv run python main.py
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: "unless-stopped"
