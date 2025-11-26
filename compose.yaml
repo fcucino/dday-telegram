@@ -8,3 +8,18 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
     restart: "unless-stopped"
+    networks:
+    - ipv6_native
+
+networks:
+  # https://www.daryllswer.com/how-to-configure-routed-ipv6-in-docker/
+  ipv6_native:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv6: "routed"
+    enable_ipv6: true
+    ipam:
+      driver: default
+      config:
+        - subnet: ${IPV6_SUBNET}
+          gateway: ${IPV6_GATEWAY}
