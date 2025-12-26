@@ -1,4 +1,5 @@
 import logging
+import json
 import os
 import re
 import sys
@@ -162,6 +163,7 @@ def process_new_article(entry):
         except RequestException:
             logger.exception('Error sending message')
             return  # so that it's retried later
+        
         Article.create(
             title=message.title,
             description=message.description,
@@ -237,26 +239,34 @@ def send_message(message: TelegramMessage, telegram_message_id=None, updated_tim
     if message.description:
         msg += f'\n\n<i>{telegram_escape(message.description)}</i>'
 
-    msg += f'\n\n📰 <a href="{message.link}">Leggi articolo</a>'
+    # Add inline keyboard with link button
+    reply_markup_json = json.dumps({
+        "inline_keyboard": [
+            [
+                {
+                    "text": "Leggi articolo",
+                    "url": message.link
+                }
+            ]
+        ]
+    })
+
+    payload = {
+        'chat_id': TELEGRAM_CHANNEL,
+        'caption': msg,
+        'parse_mode': 'HTML',
+        'reply_markup': reply_markup_json,
+    }
 
     if telegram_message_id and updated_time:
-        # msg += f'\n\n<i>EDIT: {time.strftime("%d/%m/%Y %H:%M", updated_time)}</i>'
-        msg += f'\n\n<i>EDIT: {updated_time}</i>'
 
-        payload = {
-            'chat_id': TELEGRAM_CHANNEL,
-            'message_id': telegram_message_id,
-            'caption': msg,
-            'parse_mode': 'HTML',
-        }
+        msg += f'\n\n<i>EDIT: {time.strftime("%d/%m/%Y %H:%M", updated_time)}</i>'
+        # msg += f'\n\n<i>EDIT: {updated_time}</i>'
+
+        payload['message_id'] = telegram_message_id
         resp = requests.post(f'{TELEGRAM_API_URL}/editMessageCaption', json=payload)
     else:
-        payload = {
-            'chat_id': TELEGRAM_CHANNEL,
-            'caption': msg,
-            'parse_mode': 'HTML',
-            # 'photo': message.image,
-        }
+        
         resp = requests.post(f'{TELEGRAM_API_URL}/sendPhoto',
                              data=payload,
                              files={
