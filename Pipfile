@@ -7,7 +7,7 @@ name = "pypi"
 apscheduler = "~=3.11"
 feedparser = "~=6.0"
 peewee = ">=3.15,<4.0"
-requests = "~=2.32"
+requests = "~=2.33"
 beautifulsoup4 = "*"
 
 [dev-packages]
